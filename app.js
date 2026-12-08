@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import {
   getFirestore, collection, doc, setDoc, addDoc, deleteDoc,
@@ -34,6 +34,12 @@ let unsubEvents = null;
 
 const months = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
 
+// Captura o retorno do login no celular
+getRedirectResult(auth).catch((err) => {
+  console.error("Erro no retorno do login:", err);
+  alert("Erro ao conectar: " + err.message);
+});
+
 // Autenticação com conta Google
 document.getElementById("authBtn").onclick = async () => {
   if (currentUser) {
@@ -42,10 +48,15 @@ document.getElementById("authBtn").onclick = async () => {
     }
   } else {
     try {
-      await signInWithPopup(auth, provider);
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      if (isMobile) {
+        await signInWithRedirect(auth, provider);
+      } else {
+        await signInWithPopup(auth, provider);
+      }
     } catch (err) {
       console.error("Erro no login:", err);
-      alert("Não foi possível conectar com o Google.");
+      alert("Erro no login: " + err.message);
     }
   }
 };
