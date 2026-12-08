@@ -1,10 +1,12 @@
-const CACHE_NAME = "colajunto-v1";
+const CACHE_NAME = "colajunto-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
-  "./manifest.json"
+  "./manifest.json",
+  "./icons/ColaJunto-192.png",
+  "./icons/ColaJunto-512.png"
 ];
 
 self.addEventListener("install", (event) => {
