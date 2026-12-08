@@ -1,4 +1,4 @@
-const CACHE_NAME = "colajunto-v4";
+const CACHE_NAME = "colajunto-v7";
 const ASSETS = [
   "./",
   "./index.html",

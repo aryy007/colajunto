@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#CBA4F5" />
   <title>ColaJunto ✦ Nosso Calendário</title>
 
-  <link rel="manifest" href="manifest.json?v=2" />
-  <link rel="icon" type="image/png" href="icons/ColaJunto-192.png?v=2" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/ColaJunto-192.png?v=2" />
+  <link rel="manifest" href="manifest.json?v=4" />
+  <link rel="icon" type="image/png" href="icons/ColaJunto-192.png?v=4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/ColaJunto-192.png?v=4" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,7 @@
       <div class="header-actions">
         <button class="icon-btn" id="manageCalBtn" title="Calendários Compartilhados">👥</button>
         <button class="icon-btn" id="themeToggle" title="Alternar Tema">🌙</button>
-        <button class="icon-btn" id="authBtn" title="Entrar com Google">👤</button>
+        <button class="icon-btn" id="profileBtn" title="Meu Perfil">👤</button>
       </div>
     </header>
 
@@ -119,6 +119,36 @@
 
       <div class="modal-actions">
         <button class="btn-cancel" id="closeCalModalBtn" style="width: 100%;">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Meu Perfil -->
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal-box">
+      <h2>✦ Meu Perfil</h2>
+      <p class="modal-desc">Escolha como seu nome e avatar aparecem nos compromissos:</p>
+
+      <div class="form-group">
+        <label for="profileName">Seu Nome ou Apelido</label>
+        <input type="text" id="profileName" placeholder="Ex: Ayra" maxlength="20" />
+      </div>
+
+      <div class="form-group">
+        <label>Escolha um Avatar</label>
+        <div class="avatar-picker" id="avatarPicker">
+          <button type="button" class="avatar-opt active" data-avatar="💖">💖</button>
+          <button type="button" class="avatar-opt" data-avatar="🐻">🐻</button>
+          <button type="button" class="avatar-opt" data-avatar="🐰">🐰</button>
+          <button type="button" class="avatar-opt" data-avatar="⭐">⭐</button>
+          <button type="button" class="avatar-opt" data-avatar="🎮">🎮</button>
+          <button type="button" class="avatar-opt" data-avatar="🍓">🍓</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" id="closeProfileBtn">Cancelar</button>
+        <button class="btn-save" id="saveProfileBtn">Salvar Perfil ✦</button>
       </div>
     </div>
   </div>

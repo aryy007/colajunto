@@ -1,9 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {
-  getFirestore, collection, doc, setDoc, addDoc, deleteDoc,
+  getFirestore, collection, doc, setDoc, getDoc, addDoc, deleteDoc,
   query, where, onSnapshot, getDocs, updateDoc, arrayUnion
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -20,7 +18,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const provider = new GoogleAuthProvider();
 
 const TODAY_STR = new Date().toISOString().split("T")[0];
 let currentDate = new Date();
@@ -31,60 +28,35 @@ let calendars = [];
 let events = [];
 let unsubCals = null;
 let unsubEvents = null;
+let userProfile = { name: "Você", avatar: "💖" };
 
 const months = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
 
-// Captura o retorno do login no celular
-getRedirectResult(auth).catch((err) => {
-  console.error("Erro no retorno do login:", err);
-  alert("Erro ao conectar: " + err.message);
+// Conecta automaticamente sem precisar de login manual
+signInAnonymously(auth).catch((err) => {
+  console.error("Erro ao conectar:", err);
 });
 
-// Autenticação com conta Google
-document.getElementById("authBtn").onclick = async () => {
-  if (currentUser) {
-    if (confirm(`Sair da conta (${currentUser.displayName})?`)) {
-      await signOut(auth);
-    }
-  } else {
-    try {
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      if (isMobile) {
-        await signInWithRedirect(auth, provider);
-      } else {
-        await signInWithPopup(auth, provider);
-      }
-    } catch (err) {
-      console.error("Erro no login:", err);
-      alert("Erro no login: " + err.message);
-    }
-  }
-};
-
-onAuthStateChanged(auth, (user) => {
-  currentUser = user;
-  const authBtn = document.getElementById("authBtn");
-
+onAuthStateChanged(auth, async (user) => {
   if (user) {
-    authBtn.innerHTML = user.photoURL
-      ? `<img src="${user.photoURL}" alt="Perfil" style="width:100%;height:100%;border-radius:10px;object-fit:cover;">`
-      : "✓";
-    authBtn.title = `Logado como ${user.displayName}`;
+    currentUser = user;
+    await loadUserProfile();
     listenToCalendars();
-  } else {
-    authBtn.innerHTML = "👤";
-    authBtn.title = "Entrar com Google";
-    if (unsubCals) unsubCals();
-    if (unsubEvents) unsubEvents();
-    calendars = [];
-    events = [];
-    renderCalendarPills();
-    renderCalendar();
-    renderEvents();
   }
 });
 
-// Sincroniza calendários do usuário em tempo real
+async function loadUserProfile() {
+  const snap = await getDoc(doc(db, "users", currentUser.uid));
+  if (snap.exists()) {
+    userProfile = snap.data();
+  } else {
+    userProfile = { name: "Você", avatar: "💖" };
+    await setDoc(doc(db, "users", currentUser.uid), userProfile);
+  }
+  document.getElementById("profileBtn").textContent = userProfile.avatar;
+}
+
+// Sincroniza calendários do dispositivo em tempo real
 function listenToCalendars() {
   if (unsubCals) unsubCals();
   const q = query(collection(db, "calendars"), where("members", "array-contains", currentUser.uid));
@@ -145,8 +117,8 @@ function renderCalendarPills() {
   const bar = document.getElementById("calendarFilters");
   const select = document.getElementById("evCalendar");
 
-  if (!currentUser) {
-    bar.innerHTML = `<div class="empty-state" style="width:100%;padding:10px;">Clique em 👤 no topo para entrar com seu Google e sincronizar seus calendários ✦</div>`;
+  if (!currentUser || calendars.length === 0) {
+    bar.innerHTML = `<div class="empty-state" style="width:100%;padding:10px;">Conectando seus calendários... ✦</div>`;
     select.innerHTML = "";
     return;
   }
@@ -225,11 +197,6 @@ function renderEvents() {
   const [, m, d] = selectedDateStr.split("-");
   document.getElementById("selectedDateTitle").textContent = `✦ Agenda de ${d}/${m}`;
 
-  if (!currentUser) {
-    list.innerHTML = `<div class="empty-state">Faça login com o Google para ver seus compromissos ✦</div>`;
-    return;
-  }
-
   const filtered = events
     .filter(e => e.date === selectedDateStr && (activeFilter === "all" || e.calendar === activeFilter))
     .sort((a, b) => a.time.localeCompare(b.time));
@@ -247,7 +214,7 @@ function renderEvents() {
       <div class="event-card" style="background: ${calObj.color}; color: ${textColor};">
         <div class="event-info">
           <h3>${ev.title}</h3>
-          <div class="event-meta">⏰ ${ev.time}</div>
+          <div class="event-meta">⏰ ${ev.time} ${ev.authorName ? `• ${ev.authorAvatar || "✦"} ${ev.authorName}` : ""}</div>
         </div>
         <div class="event-actions">
           <span class="event-tag">${calObj.name}</span>
@@ -282,7 +249,7 @@ document.getElementById("themeToggle").onclick = (e) => {
 
 const eventModal = document.getElementById("eventModal");
 document.getElementById("openModalBtn").onclick = () => {
-  if (!currentUser) return alert("Faça login com o Google primeiro!");
+  if (!currentUser) return alert("Aguarde um segundo enquanto conectamos...");
   document.getElementById("evDate").value = selectedDateStr;
   eventModal.classList.add("open");
 };
@@ -300,7 +267,9 @@ document.getElementById("saveEventBtn").onclick = async () => {
     title,
     time,
     calendar,
-    createdBy: currentUser.uid
+    createdBy: currentUser.uid,
+    authorName: userProfile.name,
+    authorAvatar: userProfile.avatar
   });
 
   selectedDateStr = date;
@@ -310,7 +279,7 @@ document.getElementById("saveEventBtn").onclick = async () => {
 
 const calModal = document.getElementById("calModal");
 document.getElementById("manageCalBtn").onclick = () => {
-  if (!currentUser) return alert("Faça login com o Google primeiro!");
+  if (!currentUser) return alert("Aguarde um segundo enquanto conectamos...");
   calModal.classList.add("open");
 };
 document.getElementById("closeCalModalBtn").onclick = () => calModal.classList.remove("open");
@@ -345,6 +314,38 @@ document.getElementById("joinCalBtn").onclick = async () => {
   document.getElementById("joinCalCode").value = "";
   calModal.classList.remove("open");
   alert(`Você entrou em "${calDoc.data().name}"!`);
+};
+
+// Gerenciamento do Perfil
+const profileModal = document.getElementById("profileModal");
+let selectedAvatar = "💖";
+
+document.querySelectorAll(".avatar-opt").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".avatar-opt").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedAvatar = btn.dataset.avatar;
+  };
+});
+
+document.getElementById("profileBtn").onclick = () => {
+  if (!currentUser) return alert("Aguarde um segundo enquanto conectamos...");
+  document.getElementById("profileName").value = userProfile.name === "Você" ? "" : userProfile.name;
+  selectedAvatar = userProfile.avatar || "💖";
+  document.querySelectorAll(".avatar-opt").forEach(b => {
+    b.classList.toggle("active", b.dataset.avatar === selectedAvatar);
+  });
+  profileModal.classList.add("open");
+};
+
+document.getElementById("closeProfileBtn").onclick = () => profileModal.classList.remove("open");
+
+document.getElementById("saveProfileBtn").onclick = async () => {
+  const name = document.getElementById("profileName").value.trim() || "Você";
+  userProfile = { name, avatar: selectedAvatar };
+  await setDoc(doc(db, "users", currentUser.uid), userProfile);
+  document.getElementById("profileBtn").textContent = userProfile.avatar;
+  profileModal.classList.remove("open");
 };
 
 if ("serviceWorker" in navigator) {
