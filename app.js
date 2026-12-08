@@ -34,7 +34,7 @@ let unsubEvents = null;
 
 const months = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
 
-// Login / Logout com Google
+// Autenticação com conta Google
 document.getElementById("authBtn").onclick = async () => {
   if (currentUser) {
     if (confirm(`Sair da conta (${currentUser.displayName})?`)) {
@@ -73,7 +73,7 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
-// Escuta calendários do usuário logado
+// Sincroniza calendários do usuário em tempo real
 function listenToCalendars() {
   if (unsubCals) unsubCals();
   const q = query(collection(db, "calendars"), where("members", "array-contains", currentUser.uid));
@@ -117,7 +117,7 @@ async function createCalendar(name, color) {
   return code;
 }
 
-// Gera link direto para salvar na agenda nativa do celular (Google Agenda / iOS / Android)
+// Exporta evento para a agenda nativa do celular
 function syncToPhoneCalendar(ev) {
   const cleanDate = ev.date.replace(/-/g, "");
   const [hh, mm] = ev.time.split(":");

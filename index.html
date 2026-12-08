@@ -6,11 +6,9 @@
   <meta name="theme-color" content="#CBA4F5" />
   <title>ColaJunto ✦ Nosso Calendário</title>
 
-  <!-- PWA Manifest -->
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
 
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -20,23 +18,20 @@
 <body>
 
   <div class="app-container">
-    <!-- HEADER -->
     <header>
       <div class="logo-badge">
         <span>✦</span>
         <h1>COLA JUNTO</h1>
       </div>
-     <div class="header-actions">
+      <div class="header-actions">
         <button class="icon-btn" id="manageCalBtn" title="Calendários Compartilhados">👥</button>
         <button class="icon-btn" id="themeToggle" title="Alternar Tema">🌙</button>
         <button class="icon-btn" id="authBtn" title="Entrar com Google">👤</button>
       </div>
     </header>
 
-    <!-- FILTRO DE CALENDÁRIOS -->
     <div class="calendars-bar" id="calendarFilters"></div>
 
-    <!-- CALENDÁRIO MENSAL -->
     <section class="calendar-card">
       <div class="cal-header">
         <span class="month-title" id="monthLabel">DEZEMBRO 2026</span>
@@ -52,7 +47,6 @@
       <div class="days-grid" id="daysGrid"></div>
     </section>
 
-    <!-- EVENTOS DO DIA SELECIONADO -->
     <section>
       <div class="events-section-title" id="selectedDateTitle">
         ✦ Agenda do Dia
@@ -61,10 +55,9 @@
     </section>
   </div>
 
-  <!-- BOTÃO FLUTUANTE (+) -->
   <button class="fab-add" id="openModalBtn">+ NOVO ROLÊ</button>
 
-  <!-- MODAL: NOVO COMPROMISSO -->
+  <!-- Modal: Novo Compromisso -->
   <div class="modal-overlay" id="eventModal">
     <div class="modal-box">
       <h2>✦ Novo Compromisso</h2>
@@ -93,7 +86,7 @@
     </div>
   </div>
 
-  <!-- MODAL: GERENCIAR / COMPARTILHAR CALENDÁRIOS -->
+  <!-- Modal: Gerenciar Calendários -->
   <div class="modal-overlay" id="calModal">
     <div class="modal-box">
       <h2>✦ Colar Junto</h2>

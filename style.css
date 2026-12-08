@@ -45,7 +45,6 @@ body {
   padding-bottom: 90px;
 }
 
-/* HEADER */
 header {
   display: flex;
   justify-content: space-between;
@@ -101,7 +100,6 @@ header {
   box-shadow: none;
 }
 
-/* FILTROS */
 .calendars-bar {
   display: flex;
   gap: 8px;
@@ -145,7 +143,6 @@ body.dark-mode .cal-pill.active {
   border: 1.5px solid #1E1938;
 }
 
-/* CALENDÁRIO */
 .calendar-card {
   background: var(--bg-card);
   border: var(--border);
@@ -244,7 +241,6 @@ body.dark-mode .cal-pill.active {
   border: 1px solid #1E1938;
 }
 
-/* LISTA DE EVENTOS */
 .events-section-title {
   font-family: 'Archivo Black', sans-serif;
   font-style: italic;
@@ -323,7 +319,6 @@ body.dark-mode .cal-pill.active {
   opacity: 0.75;
 }
 
-/* FAB & MODAIS */
 .fab-add {
   position: fixed;
   bottom: 24px;
