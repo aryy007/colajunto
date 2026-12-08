@@ -32,9 +32,9 @@ let userProfile = { name: "Você", avatar: "💖" };
 
 const months = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
 
-// Conecta automaticamente sem precisar de login manual
 signInAnonymously(auth).catch((err) => {
   console.error("Erro ao conectar:", err);
+  alert("Erro na conexão anônima (" + err.code + "): " + err.message);
 });
 
 onAuthStateChanged(auth, async (user) => {
@@ -46,17 +46,20 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 async function loadUserProfile() {
-  const snap = await getDoc(doc(db, "users", currentUser.uid));
-  if (snap.exists()) {
-    userProfile = snap.data();
-  } else {
-    userProfile = { name: "Você", avatar: "💖" };
-    await setDoc(doc(db, "users", currentUser.uid), userProfile);
+  try {
+    const snap = await getDoc(doc(db, "users", currentUser.uid));
+    if (snap.exists()) {
+      userProfile = snap.data();
+    } else {
+      userProfile = { name: "Você", avatar: "💖" };
+      await setDoc(doc(db, "users", currentUser.uid), userProfile);
+    }
+    document.getElementById("profileBtn").textContent = userProfile.avatar;
+  } catch (err) {
+    console.error("Erro ao carregar perfil:", err);
   }
-  document.getElementById("profileBtn").textContent = userProfile.avatar;
 }
 
-// Sincroniza calendários do dispositivo em tempo real
 function listenToCalendars() {
   if (unsubCals) unsubCals();
   const q = query(collection(db, "calendars"), where("members", "array-contains", currentUser.uid));
@@ -71,6 +74,9 @@ function listenToCalendars() {
 
     renderCalendarPills();
     listenToEvents();
+  }, (err) => {
+    console.error("Erro ao ouvir calendários:", err);
+    alert("Erro de permissão no Firestore: " + err.message);
   });
 }
 
@@ -100,7 +106,6 @@ async function createCalendar(name, color) {
   return code;
 }
 
-// Exporta evento para a agenda nativa do celular
 function syncToPhoneCalendar(ev) {
   const cleanDate = ev.date.replace(/-/g, "");
   const [hh, mm] = ev.time.split(":");
@@ -234,7 +239,11 @@ function renderEvents() {
 
   document.querySelectorAll(".btn-del-ev").forEach(btn => {
     btn.onclick = async () => {
-      await deleteDoc(doc(db, "events", btn.dataset.id));
+      try {
+        await deleteDoc(doc(db, "events", btn.dataset.id));
+      } catch (err) {
+        alert("Erro ao excluir: " + err.message);
+      }
     };
   });
 }
@@ -260,21 +269,25 @@ document.getElementById("saveEventBtn").onclick = async () => {
   const date = document.getElementById("evDate").value || selectedDateStr;
   const time = document.getElementById("evTime").value;
   const calendar = document.getElementById("evCalendar").value;
-  if (!title || !calendar) return;
+  if (!title || !calendar) return alert("Preencha o título e selecione um calendário!");
 
-  await addDoc(collection(db, "events"), {
-    date,
-    title,
-    time,
-    calendar,
-    createdBy: currentUser.uid,
-    authorName: userProfile.name,
-    authorAvatar: userProfile.avatar
-  });
+  try {
+    await addDoc(collection(db, "events"), {
+      date,
+      title,
+      time,
+      calendar,
+      createdBy: currentUser.uid,
+      authorName: userProfile.name,
+      authorAvatar: userProfile.avatar
+    });
 
-  selectedDateStr = date;
-  document.getElementById("evTitle").value = "";
-  eventModal.classList.remove("open");
+    selectedDateStr = date;
+    document.getElementById("evTitle").value = "";
+    eventModal.classList.remove("open");
+  } catch (err) {
+    alert("Erro ao salvar compromisso: " + err.message);
+  }
 };
 
 const calModal = document.getElementById("calModal");
@@ -287,33 +300,41 @@ document.getElementById("closeCalModalBtn").onclick = () => calModal.classList.r
 document.getElementById("createCalBtn").onclick = async () => {
   const name = document.getElementById("newCalName").value.trim();
   const color = document.getElementById("newCalColor").value;
-  if (!name) return;
+  if (!name) return alert("Digite um nome para o calendário!");
 
-  const code = await createCalendar(name, color);
-  document.getElementById("newCalName").value = "";
-  alert(`Calendário "${name}" criado!\nCódigo: ${code}\nEnvie esse código para o seu namorado entrar!`);
+  try {
+    const code = await createCalendar(name, color);
+    document.getElementById("newCalName").value = "";
+    alert(`Calendário "${name}" criado!\nCódigo: ${code}\nEnvie esse código para o seu namorado entrar!`);
+  } catch (err) {
+    alert("Erro ao criar calendário: " + err.message);
+  }
 };
 
 document.getElementById("joinCalBtn").onclick = async () => {
   const code = document.getElementById("joinCalCode").value.trim().toUpperCase();
-  if (!code) return;
+  if (!code) return alert("Digite o código de convite!");
 
-  const q = query(collection(db, "calendars"), where("code", "==", code));
-  const snap = await getDocs(q);
+  try {
+    const q = query(collection(db, "calendars"), where("code", "==", code));
+    const snap = await getDocs(q);
 
-  if (snap.empty) {
-    alert("Código não encontrado!");
-    return;
+    if (snap.empty) {
+      alert("Código não encontrado!");
+      return;
+    }
+
+    const calDoc = snap.docs[0];
+    await updateDoc(doc(db, "calendars", calDoc.id), {
+      members: arrayUnion(currentUser.uid)
+    });
+
+    document.getElementById("joinCalCode").value = "";
+    calModal.classList.remove("open");
+    alert(`Você entrou em "${calDoc.data().name}"!`);
+  } catch (err) {
+    alert("Erro ao entrar no calendário: " + err.message);
   }
-
-  const calDoc = snap.docs[0];
-  await updateDoc(doc(db, "calendars", calDoc.id), {
-    members: arrayUnion(currentUser.uid)
-  });
-
-  document.getElementById("joinCalCode").value = "";
-  calModal.classList.remove("open");
-  alert(`Você entrou em "${calDoc.data().name}"!`);
 };
 
 // Gerenciamento do Perfil
@@ -343,9 +364,14 @@ document.getElementById("closeProfileBtn").onclick = () => profileModal.classLis
 document.getElementById("saveProfileBtn").onclick = async () => {
   const name = document.getElementById("profileName").value.trim() || "Você";
   userProfile = { name, avatar: selectedAvatar };
-  await setDoc(doc(db, "users", currentUser.uid), userProfile);
-  document.getElementById("profileBtn").textContent = userProfile.avatar;
-  profileModal.classList.remove("open");
+  try {
+    await setDoc(doc(db, "users", currentUser.uid), userProfile);
+    document.getElementById("profileBtn").textContent = userProfile.avatar;
+    profileModal.classList.remove("open");
+    alert(`Perfil salvo como ${userProfile.avatar} ${userProfile.name}!`);
+  } catch (err) {
+    alert("Erro ao salvar perfil: " + err.message);
+  }
 };
 
 if ("serviceWorker" in navigator) {
