@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#CBA4F5" />
+  <title>ColaJunto ✦ Nosso Calendário</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- HEADER -->
+    <header>
+      <div class="logo-badge">
+        <span>✦</span>
+        <h1>COLA JUNTO</h1>
+      </div>
+     <div class="header-actions">
+        <button class="icon-btn" id="manageCalBtn" title="Calendários Compartilhados">👥</button>
+        <button class="icon-btn" id="themeToggle" title="Alternar Tema">🌙</button>
+        <button class="icon-btn" id="authBtn" title="Entrar com Google">👤</button>
+      </div>
+    </header>
+
+    <!-- FILTRO DE CALENDÁRIOS -->
+    <div class="calendars-bar" id="calendarFilters"></div>
+
+    <!-- CALENDÁRIO MENSAL -->
+    <section class="calendar-card">
+      <div class="cal-header">
+        <span class="month-title" id="monthLabel">DEZEMBRO 2026</span>
+        <div class="nav-arrows">
+          <button id="prevMonth" aria-label="Mês anterior">‹</button>
+          <button id="nextMonth" aria-label="Próximo mês">›</button>
+        </div>
+      </div>
+
+      <div class="weekdays-grid">
+        <div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SÁB</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </section>
+
+    <!-- EVENTOS DO DIA SELECIONADO -->
+    <section>
+      <div class="events-section-title" id="selectedDateTitle">
+        ✦ Agenda do Dia
+      </div>
+      <div class="events-list" id="eventsList"></div>
+    </section>
+  </div>
+
+  <!-- BOTÃO FLUTUANTE (+) -->
+  <button class="fab-add" id="openModalBtn">+ NOVO ROLÊ</button>
+
+  <!-- MODAL: NOVO COMPROMISSO -->
+  <div class="modal-overlay" id="eventModal">
+    <div class="modal-box">
+      <h2>✦ Novo Compromisso</h2>
+      <div class="form-group">
+        <label for="evTitle">O que vamos fazer?</label>
+        <input type="text" id="evTitle" placeholder="Ex: Cinema, Jantar, Estudar..." />
+      </div>
+      <div class="inline-group">
+        <div class="form-group" style="flex: 1;">
+          <label for="evDate">Data</label>
+          <input type="date" id="evDate" />
+        </div>
+        <div class="form-group">
+          <label for="evTime">Horário</label>
+          <input type="time" id="evTime" value="19:30" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="evCalendar">Qual Calendário?</label>
+        <select id="evCalendar"></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="closeModalBtn">Cancelar</button>
+        <button class="btn-save" id="saveEventBtn">Salvar ✦</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GERENCIAR / COMPARTILHAR CALENDÁRIOS -->
+  <div class="modal-overlay" id="calModal">
+    <div class="modal-box">
+      <h2>✦ Colar Junto</h2>
+      <p class="modal-desc">Crie um calendário compartilhado ou digite um código para entrar no de alguém:</p>
+
+      <div class="form-group">
+        <label for="newCalName">Criar novo calendário</label>
+        <div class="inline-group">
+          <input type="text" id="newCalName" placeholder="Ex: Viagem, Faculdade..." />
+          <select id="newCalColor" aria-label="Cor do calendário">
+            <option value="#F5007D">💖 Pink</option>
+            <option value="#FFC107">⭐ Amarelo</option>
+            <option value="#CBA4F5">💜 Lilás</option>
+            <option value="#4ADE80">💚 Verde</option>
+          </select>
+        </div>
+        <button class="btn-save" id="createCalBtn" style="margin-top: 6px;">Criar e Gerar Código ✦</button>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="form-group">
+        <label for="joinCalCode">Entrar com código de convite</label>
+        <div class="inline-group">
+          <input type="text" id="joinCalCode" placeholder="Ex: COLA-2026" style="text-transform: uppercase;" />
+          <button class="btn-save" id="joinCalBtn" style="flex: 0 0 auto; padding: 0 18px;">Entrar</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" id="closeCalModalBtn" style="width: 100%;">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
