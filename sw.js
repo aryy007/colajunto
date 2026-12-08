@@ -1,9 +1,9 @@
-const CACHE_NAME = "colajunto-v9";
+const CACHE_NAME = "colajunto-v11";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
-  "./app.js?v=9",
+  "./app.js?v=11",
   "./manifest.json",
   "./icons/ColaJunto-192.png",
   "./icons/ColaJunto-512.png"

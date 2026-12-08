@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#CBA4F5" />
   <title>ColaJunto ✦ Nosso Calendário</title>
 
-  <link rel="manifest" href="manifest.json?v=4" />
-  <link rel="icon" type="image/png" href="icons/ColaJunto-192.png?v=4" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/ColaJunto-192.png?v=4" />
+  <link rel="manifest" href="manifest.json?v=5" />
+  <link rel="icon" type="image/png" href="icons/ColaJunto-192.png?v=5" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/ColaJunto-192.png?v=5" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,7 @@
       <div class="header-actions">
         <button class="icon-btn" id="manageCalBtn" title="Calendários Compartilhados">👥</button>
         <button class="icon-btn" id="themeToggle" title="Alternar Tema">🌙</button>
-        <button class="icon-btn" id="profileBtn" title="Meu Perfil">👤</button>
+        <button class="icon-btn" id="profileBtn" title="Minha Conta">👤</button>
       </div>
     </header>
 
@@ -123,11 +123,34 @@
     </div>
   </div>
 
-  <!-- Modal: Meu Perfil -->
+  <!-- Modal: Login / Cadastro com E-mail -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+      <h2>✦ Entrar no ColaJunto</h2>
+      <p class="modal-desc">Use seu e-mail e senha para salvar seus calendários e perfil em qualquer aparelho:</p>
+
+      <div class="form-group">
+        <label for="authEmail">Seu E-mail</label>
+        <input type="email" id="authEmail" placeholder="voce@email.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="authPassword">Senha (mínimo 6 caracteres)</label>
+        <input type="password" id="authPassword" placeholder="••••••" />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" id="registerEmailBtn">Criar Conta</button>
+        <button class="btn-save" id="loginEmailBtn">Entrar ✦</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Meu Perfil (quando logado) -->
   <div class="modal-overlay" id="profileModal">
     <div class="modal-box">
       <h2>✦ Meu Perfil</h2>
-      <p class="modal-desc">Escolha como seu nome e avatar aparecem nos compromissos:</p>
+      <p class="modal-desc" id="loggedEmailLabel">Conectado</p>
 
       <div class="form-group">
         <label for="profileName">Seu Nome ou Apelido</label>
@@ -147,12 +170,16 @@
       </div>
 
       <div class="modal-actions">
-        <button class="btn-cancel" id="closeProfileBtn">Cancelar</button>
+        <button class="btn-cancel" id="closeProfileBtn">Fechar</button>
         <button class="btn-save" id="saveProfileBtn">Salvar Perfil ✦</button>
       </div>
+
+      <hr class="divider" />
+
+      <button class="btn-cancel" id="logoutBtn" style="width: 100%; color: #F5007D;">Sair da Conta</button>
     </div>
   </div>
 
-  <script type="module" src="app.js?v=9"></script>
+  <script type="module" src="app.js?v=11"></script>
 </body>
 </html>

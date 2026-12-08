@@ -1,5 +1,11 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import {
   getFirestore, collection, doc, setDoc, getDoc, addDoc, deleteDoc,
   query, where, onSnapshot, getDocs, updateDoc, arrayUnion
@@ -32,16 +38,25 @@ let userProfile = { name: "Você", avatar: "💖" };
 
 const months = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
 
-signInAnonymously(auth).catch((err) => {
-  console.error("Erro ao conectar:", err);
-  alert("Erro na conexão anônima (" + err.code + "): " + err.message);
-});
+const authModal = document.getElementById("authModal");
+const profileModal = document.getElementById("profileModal");
 
 onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
   if (user) {
-    currentUser = user;
+    authModal.classList.remove("open");
     await loadUserProfile();
     listenToCalendars();
+  } else {
+    if (unsubCals) unsubCals();
+    if (unsubEvents) unsubEvents();
+    calendars = [];
+    events = [];
+    document.getElementById("profileBtn").textContent = "👤";
+    renderCalendarPills();
+    renderCalendar();
+    renderEvents();
+    authModal.classList.add("open");
   }
 });
 
@@ -51,7 +66,8 @@ async function loadUserProfile() {
     if (snap.exists()) {
       userProfile = snap.data();
     } else {
-      userProfile = { name: "Você", avatar: "💖" };
+      const defaultName = currentUser.email ? currentUser.email.split("@")[0] : "Você";
+      userProfile = { name: defaultName, avatar: "💖", email: currentUser.email || "" };
       await setDoc(doc(db, "users", currentUser.uid), userProfile);
     }
     document.getElementById("profileBtn").textContent = userProfile.avatar;
@@ -75,8 +91,7 @@ function listenToCalendars() {
     renderCalendarPills();
     listenToEvents();
   }, (err) => {
-    console.error("Erro ao ouvir calendários:", err);
-    alert("Erro de permissão no Firestore: " + err.message);
+    alert("Erro no Firestore: " + err.message);
   });
 }
 
@@ -122,8 +137,8 @@ function renderCalendarPills() {
   const bar = document.getElementById("calendarFilters");
   const select = document.getElementById("evCalendar");
 
-  if (!currentUser || calendars.length === 0) {
-    bar.innerHTML = `<div class="empty-state" style="width:100%;padding:10px;">Conectando seus calendários... ✦</div>`;
+  if (!currentUser) {
+    bar.innerHTML = `<div class="empty-state" style="width:100%;padding:10px;">Entre com seu e-mail para ver seus calendários ✦</div>`;
     select.innerHTML = "";
     return;
   }
@@ -248,6 +263,40 @@ function renderEvents() {
   });
 }
 
+// Login e Cadastro com E-mail e Senha
+document.getElementById("loginEmailBtn").onclick = async () => {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  if (!email || !password) return alert("Preencha o e-mail e a senha!");
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (err) {
+    if (err.code === "auth/invalid-credential" || err.code === "auth/user-not-found" || err.code === "auth/wrong-password") {
+      alert("E-mail ou senha incorretos. Se ainda não tem conta, clique em 'Criar Conta'!");
+    } else {
+      alert("Erro ao entrar: " + err.message);
+    }
+  }
+};
+
+document.getElementById("registerEmailBtn").onclick = async () => {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  if (!email || password.length < 6) return alert("Digite um e-mail válido e uma senha com pelo menos 6 caracteres!");
+
+  try {
+    await createUserWithEmailAndPassword(auth, email, password);
+    alert("Conta criada com sucesso! ✦");
+  } catch (err) {
+    if (err.code === "auth/email-already-in-use") {
+      alert("Esse e-mail já possui conta! Clique em 'Entrar'.");
+    } else {
+      alert("Erro ao criar conta: " + err.message);
+    }
+  }
+};
+
 document.getElementById("prevMonth").onclick = () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); };
 document.getElementById("nextMonth").onclick = () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); };
 
@@ -258,7 +307,7 @@ document.getElementById("themeToggle").onclick = (e) => {
 
 const eventModal = document.getElementById("eventModal");
 document.getElementById("openModalBtn").onclick = () => {
-  if (!currentUser) return alert("Aguarde um segundo enquanto conectamos...");
+  if (!currentUser) return authModal.classList.add("open");
   document.getElementById("evDate").value = selectedDateStr;
   eventModal.classList.add("open");
 };
@@ -292,7 +341,7 @@ document.getElementById("saveEventBtn").onclick = async () => {
 
 const calModal = document.getElementById("calModal");
 document.getElementById("manageCalBtn").onclick = () => {
-  if (!currentUser) return alert("Aguarde um segundo enquanto conectamos...");
+  if (!currentUser) return authModal.classList.add("open");
   calModal.classList.add("open");
 };
 document.getElementById("closeCalModalBtn").onclick = () => calModal.classList.remove("open");
@@ -337,8 +386,7 @@ document.getElementById("joinCalBtn").onclick = async () => {
   }
 };
 
-// Gerenciamento do Perfil
-const profileModal = document.getElementById("profileModal");
+// Perfil e Logout
 let selectedAvatar = "💖";
 
 document.querySelectorAll(".avatar-opt").forEach(btn => {
@@ -350,8 +398,12 @@ document.querySelectorAll(".avatar-opt").forEach(btn => {
 });
 
 document.getElementById("profileBtn").onclick = () => {
-  if (!currentUser) return alert("Aguarde um segundo enquanto conectamos...");
-  document.getElementById("profileName").value = userProfile.name === "Você" ? "" : userProfile.name;
+  if (!currentUser) {
+    authModal.classList.add("open");
+    return;
+  }
+  document.getElementById("loggedEmailLabel").textContent = `Logado como: ${currentUser.email}`;
+  document.getElementById("profileName").value = userProfile.name || "";
   selectedAvatar = userProfile.avatar || "💖";
   document.querySelectorAll(".avatar-opt").forEach(b => {
     b.classList.toggle("active", b.dataset.avatar === selectedAvatar);
@@ -363,15 +415,19 @@ document.getElementById("closeProfileBtn").onclick = () => profileModal.classLis
 
 document.getElementById("saveProfileBtn").onclick = async () => {
   const name = document.getElementById("profileName").value.trim() || "Você";
-  userProfile = { name, avatar: selectedAvatar };
+  userProfile = { name, avatar: selectedAvatar, email: currentUser.email };
   try {
     await setDoc(doc(db, "users", currentUser.uid), userProfile);
     document.getElementById("profileBtn").textContent = userProfile.avatar;
     profileModal.classList.remove("open");
-    alert(`Perfil salvo como ${userProfile.avatar} ${userProfile.name}!`);
   } catch (err) {
     alert("Erro ao salvar perfil: " + err.message);
   }
+};
+
+document.getElementById("logoutBtn").onclick = async () => {
+  await signOut(auth);
+  profileModal.classList.remove("open");
 };
 
 if ("serviceWorker" in navigator) {
